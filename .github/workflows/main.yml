@@ -31,8 +31,6 @@ jobs:
           install: true
       - name: Setup
         run: mise run setup
-      - name: Temporary failure
-        run: exit 1
       - name: Test
         run: mise run test
 
