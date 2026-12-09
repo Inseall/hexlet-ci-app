@@ -1,12 +1,15 @@
 name: CI
+
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
+
 jobs:
-  check:
+  lint:
+    name: Lint
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v7.0.1
@@ -17,8 +20,26 @@ jobs:
         run: mise run setup
       - name: Lint
         run: mise run lint
+
+  test:
+    name: Test
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: jdx/mise-action@v5.5.0
+        with:
+          install: true
+      - name: Setup
+        run: mise run setup
       - name: Test
         run: mise run test
+
+  verify:
+    name: CI result
+    runs-on: ubuntu-26.04
+    needs: [lint, test]
+    steps:
+      - run: echo "All checks passed"
       # BEGIN
       # Set the project up, run the linter and run the tests.
       # END
