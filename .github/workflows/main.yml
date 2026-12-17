@@ -1,24 +1,61 @@
 name: CI
+
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
+
+env:
+  CHECK_LABEL: training
+
 jobs:
   check:
+    name: Check
     runs-on: ubuntu-26.04
+
     steps:
+      - name: Show workflow values
+        run: |
+          echo "CHECK_LABEL=$CHECK_LABEL"
+          echo "GITHUB_WORKFLOW=$GITHUB_WORKFLOW"
+
+      - name: Show step value
+        env:
+          CHECK_LABEL: local-step
+        run: echo "CHECK_LABEL=$CHECK_LABEL"
+
+      - name: Show workflow value again
+        run: echo "CHECK_LABEL=$CHECK_LABEL"
+
+      - name: Show repository variable
+        env:
+          LABEL: ${{ vars.CI_LABEL || 'training' }}
+        run: echo "CI_LABEL=$LABEL"
+
+      - name: Manual run information
+        if: ${{ github.event_name == 'workflow_dispatch' }}
+        run: echo "This step was requested manually"
+
       - uses: actions/checkout@v7.0.1
+
       - uses: jdx/mise-action@v5.5.0
         with:
           install: true
+
       - name: Setup
         run: mise run setup
+
       - name: Lint
         run: mise run lint
+
       - name: Test
         run: mise run test
+
+      - name: Explain failure
+        if: ${{ failure() }}
+        run: echo "A check failed. Open the first failed step and inspect its log."
       # BEGIN
       # Set the project up, run the linter and run the tests.
       # END
